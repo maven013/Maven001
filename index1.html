@@ -1,0 +1,548 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Maven 001 | Get Your Work Done Fast</title>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --ink:     #0d0f14;
+      --off:     #f7f8fc;
+      --mid:     #6b7280;
+      --blue:    #1a3bbd;
+      --green:   #16a34a;
+      --green-lt:#dcfce7;
+      --border:  #e2e5ef;
+      --white:   #ffffff;
+      --radius:  14px;
+    }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background: var(--off);
+      color: var(--ink);
+      line-height: 1.6;
+    }
+
+    /* ── NAV ── */
+    nav {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 18px 32px;
+      background: var(--white);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+    .nav-logo {
+      font-family: 'Syne', sans-serif;
+      font-weight: 800;
+      font-size: 20px;
+      color: var(--blue);
+      letter-spacing: -0.5px;
+    }
+    .nav-cta {
+      background: var(--blue);
+      color: var(--white);
+      padding: 9px 20px;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 600;
+      text-decoration: none;
+      border: none;
+      cursor: pointer;
+      transition: opacity .15s;
+    }
+    .nav-cta:hover { opacity: .85; }
+
+    /* ── HERO ── */
+    .hero {
+      background: var(--blue);
+      color: var(--white);
+      padding: 90px 24px 80px;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+    .hero::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(ellipse 70% 60% at 50% 0%, rgba(255,255,255,.07) 0%, transparent 70%);
+      pointer-events: none;
+    }
+    .hero-badge {
+      display: inline-block;
+      background: rgba(255,255,255,.12);
+      border: 1px solid rgba(255,255,255,.2);
+      color: rgba(255,255,255,.9);
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: .06em;
+      text-transform: uppercase;
+      padding: 5px 14px;
+      border-radius: 50px;
+      margin-bottom: 22px;
+    }
+    .hero h1 {
+      font-family: 'Syne', sans-serif;
+      font-weight: 800;
+      font-size: clamp(28px, 5vw, 52px);
+      line-height: 1.15;
+      max-width: 700px;
+      margin: 0 auto 16px;
+      letter-spacing: -1px;
+    }
+    .hero h1 span { color: #86efac; }
+    .hero p {
+      font-size: 17px;
+      opacity: .8;
+      max-width: 480px;
+      margin: 0 auto 32px;
+    }
+    .hero-btns { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 13px 22px;
+      border-radius: 9px;
+      font-size: 15px;
+      font-weight: 600;
+      text-decoration: none;
+      cursor: pointer;
+      border: none;
+      transition: transform .15s, opacity .15s;
+    }
+    .btn:hover { transform: translateY(-1px); opacity: .92; }
+    .btn-green  { background: #22c55e; color: #fff; }
+    .btn-outline { background: rgba(255,255,255,.1); color: #fff; border: 1.5px solid rgba(255,255,255,.3); }
+
+    /* ── TRUST BAR ── */
+    .trust-bar {
+      background: var(--white);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 24px;
+      display: flex;
+      justify-content: center;
+      gap: 32px;
+      flex-wrap: wrap;
+    }
+    .trust-item {
+      font-size: 13px;
+      color: var(--mid);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-weight: 500;
+    }
+    .trust-item span { font-size: 16px; }
+
+    /* ── SECTIONS ── */
+    .section { max-width: 860px; margin: 0 auto; padding: 60px 24px; }
+    .section-label {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: .1em;
+      text-transform: uppercase;
+      color: var(--blue);
+      margin-bottom: 10px;
+    }
+    .section-title {
+      font-family: 'Syne', sans-serif;
+      font-size: clamp(24px, 3.5vw, 34px);
+      font-weight: 800;
+      color: var(--ink);
+      letter-spacing: -.5px;
+      margin-bottom: 8px;
+    }
+    .section-sub { font-size: 16px; color: var(--mid); margin-bottom: 36px; }
+
+    /* ── SERVICES ── */
+    .services-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 14px;
+    }
+    .service-card {
+      background: var(--white);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      transition: box-shadow .2s, transform .2s;
+    }
+    .service-card:hover { box-shadow: 0 6px 24px rgba(26,59,189,.08); transform: translateY(-2px); }
+    .service-icon { font-size: 26px; margin-bottom: 10px; }
+    .service-card h3 { font-size: 15px; font-weight: 600; margin-bottom: 4px; }
+    .service-card p { font-size: 13px; color: var(--mid); }
+
+    /* ── PRICING ── */
+    .pricing-bg { background: var(--ink); }
+    .pricing-bg .section-title,
+    .pricing-bg .section-label { color: #fff; }
+    .pricing-bg .section-label { color: #86efac; }
+    .pricing-bg .section-sub { color: #9ca3af; }
+
+    .pricing-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 16px;
+    }
+    .price-card {
+      background: #1a1d27;
+      border: 1px solid #2d3147;
+      border-radius: var(--radius);
+      padding: 28px 24px;
+      position: relative;
+      transition: border-color .2s;
+    }
+    .price-card:hover { border-color: #4a5568; }
+    .price-card.featured {
+      border-color: #22c55e;
+      background: #111827;
+    }
+    .featured-tag {
+      position: absolute;
+      top: -12px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #22c55e;
+      color: #fff;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: .06em;
+      text-transform: uppercase;
+      padding: 4px 14px;
+      border-radius: 50px;
+      white-space: nowrap;
+    }
+    .price-tier {
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+      color: #6b7280;
+      margin-bottom: 10px;
+    }
+    .price-amount {
+      font-family: 'Syne', sans-serif;
+      font-size: 36px;
+      font-weight: 800;
+      color: #fff;
+      line-height: 1;
+      margin-bottom: 4px;
+    }
+    .price-amount sub { font-size: 14px; font-weight: 400; color: #9ca3af; vertical-align: middle; }
+    .price-desc { font-size: 13px; color: #9ca3af; margin-bottom: 18px; }
+    .price-features { list-style: none; }
+    .price-features li {
+      font-size: 13.5px;
+      color: #d1d5db;
+      padding: 6px 0;
+      border-bottom: 1px solid #2d3147;
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+    }
+    .price-features li:last-child { border-bottom: none; }
+    .price-features li::before { content: '✓'; color: #22c55e; font-weight: 700; flex-shrink: 0; }
+    .price-btn {
+      display: block;
+      width: 100%;
+      margin-top: 22px;
+      padding: 12px;
+      border-radius: 9px;
+      font-size: 14px;
+      font-weight: 600;
+      text-align: center;
+      cursor: pointer;
+      border: none;
+      transition: opacity .15s;
+    }
+    .price-btn:hover { opacity: .85; }
+    .price-btn-default { background: #1f2937; color: #e5e7eb; border: 1px solid #374151; }
+    .price-btn-featured { background: #22c55e; color: #fff; }
+
+    /* ── CTA STRIP ── */
+    .cta-strip {
+      background: #f0fdf4;
+      border-top: 1px solid #bbf7d0;
+      border-bottom: 1px solid #bbf7d0;
+      text-align: center;
+      padding: 56px 24px;
+    }
+    .cta-strip h2 {
+      font-family: 'Syne', sans-serif;
+      font-size: clamp(22px, 3vw, 32px);
+      font-weight: 800;
+      color: var(--ink);
+      letter-spacing: -.5px;
+      margin-bottom: 10px;
+    }
+    .cta-strip p { color: var(--mid); margin-bottom: 24px; font-size: 16px; }
+
+    /* ── FOOTER ── */
+    footer {
+      text-align: center;
+      padding: 28px;
+      font-size: 12px;
+      color: var(--mid);
+      background: var(--white);
+      border-top: 1px solid var(--border);
+    }
+
+    /* ── WHATSAPP ── */
+    .whatsapp-float {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      background: #25d366;
+      color: #fff;
+      padding: 14px 20px;
+      border-radius: 50px;
+      font-size: 14px;
+      font-weight: 700;
+      text-decoration: none;
+      box-shadow: 0 4px 20px rgba(37,211,102,.4);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      z-index: 200;
+      transition: transform .2s;
+    }
+    .whatsapp-float:hover { transform: scale(1.04); }
+
+    /* ── MODAL ── */
+    .modal-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,.55);
+      backdrop-filter: blur(3px);
+      justify-content: center;
+      align-items: center;
+      z-index: 300;
+      padding: 20px;
+    }
+    .modal-box {
+      background: var(--white);
+      border-radius: 18px;
+      padding: 32px;
+      width: 100%;
+      max-width: 420px;
+      box-shadow: 0 24px 60px rgba(0,0,0,.2);
+    }
+    .modal-box h3 {
+      font-family: 'Syne', sans-serif;
+      font-size: 22px;
+      font-weight: 800;
+      margin-bottom: 6px;
+    }
+    .modal-box p { font-size: 14px; color: var(--mid); margin-bottom: 20px; }
+    .modal-box label { font-size: 13px; font-weight: 600; display: block; margin-bottom: 5px; margin-top: 14px; }
+    .modal-box input,
+    .modal-box textarea {
+      width: 100%;
+      padding: 11px 14px;
+      border: 1.5px solid var(--border);
+      border-radius: 9px;
+      font-size: 14px;
+      font-family: 'Inter', sans-serif;
+      outline: none;
+      transition: border-color .15s;
+    }
+    .modal-box input:focus,
+    .modal-box textarea:focus { border-color: var(--blue); }
+    .modal-actions { display: flex; gap: 10px; margin-top: 20px; }
+    .modal-actions .btn { flex: 1; justify-content: center; }
+    .btn-close-modal { background: var(--off); color: var(--ink); border: 1px solid var(--border); }
+
+    @media (max-width: 600px) {
+      nav { padding: 14px 18px; }
+      .trust-bar { gap: 16px; }
+      .modal-actions { flex-direction: column; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- NAV -->
+  <nav>
+    <div class="nav-logo">Maven 001</div>
+    <button class="nav-cta btn" onclick="openModal()">Request Service</button>
+  </nav>
+
+  <!-- HERO -->
+  <div class="hero">
+    <div class="hero-badge">⚡ Virtual Assistant · Nigeria</div>
+    <h1>Your work done <span>fast</span>,<br>your time back.</h1>
+    <p>Professional presentations, research, CVs, Canva designs & admin support — delivered with quality.</p>
+    <div class="hero-btns">
+      <button class="btn btn-green" onclick="openModal()">📋 Request Service</button>
+      <a class="btn btn-outline" href="mailto:p46927765@gmail.com">✉️ Send Email</a>
+    </div>
+  </div>
+
+  <!-- TRUST BAR -->
+  <div class="trust-bar">
+    <div class="trust-item"><span>⚡</span> Fast turnaround</div>
+    <div class="trust-item"><span>✅</span> Quality guaranteed</div>
+    <div class="trust-item"><span>💬</span> WhatsApp support</div>
+    <div class="trust-item"><span>🇳🇬</span> Based in Nigeria</div>
+  </div>
+
+  <!-- SERVICES -->
+  <div class="section">
+    <div class="section-label">What I Do</div>
+    <div class="section-title">Everything you need,<br>handled for you</div>
+    <div class="section-sub">From slide decks to research — I take the task off your plate.</div>
+
+    <div class="services-grid">
+      <div class="service-card">
+        <div class="service-icon">📊</div>
+        <h3>PowerPoint Presentations</h3>
+        <p>Clean, professional slides that impress — for school, work, or business.</p>
+      </div>
+      <div class="service-card">
+        <div class="service-icon">🔍</div>
+        <h3>Research Summaries</h3>
+        <p>Well-sourced, structured research delivered ready to use.</p>
+      </div>
+      <div class="service-card">
+        <div class="service-icon">📄</div>
+        <h3>CV & Document Formatting</h3>
+        <p>Polished CVs, cover letters and professional documents.</p>
+      </div>
+      <div class="service-card">
+        <div class="service-icon">🎨</div>
+        <h3>Canva Designs</h3>
+        <p>Flyers, social graphics, brand materials — designed to stand out.</p>
+      </div>
+      <div class="service-card">
+        <div class="service-icon">🗂️</div>
+        <h3>Virtual Assistant Tasks</h3>
+        <p>Scheduling, data entry, emails, research — your all-in-one support.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- PRICING -->
+  <div class="pricing-bg">
+    <div class="section">
+      <div class="section-label">Pricing</div>
+      <div class="section-title">Simple, honest pricing</div>
+      <div class="section-sub">No surprises. Pick what fits your task.</div>
+
+      <div class="pricing-grid">
+
+        <div class="price-card">
+          <div class="price-tier">Basic</div>
+          <div class="price-amount">₦3,000 <sub>+</sub></div>
+          <div class="price-desc">Great for quick, straightforward tasks</div>
+          <ul class="price-features">
+            <li>Simple PowerPoint (up to 8 slides)</li>
+            <li>Basic CV formatting</li>
+            <li>Short research summary (1–2 pages)</li>
+            <li>1 revision included</li>
+          </ul>
+          <button class="price-btn price-btn-default" onclick="openModal()">Get Started</button>
+        </div>
+
+        <div class="price-card featured">
+          <div class="featured-tag">Most Popular</div>
+          <div class="price-tier">Standard</div>
+          <div class="price-amount">₦5,000 <sub>+</sub></div>
+          <div class="price-desc">For detailed, polished deliverables</div>
+          <ul class="price-features">
+            <li>Detailed presentation (up to 20 slides)</li>
+            <li>Full CV + cover letter</li>
+            <li>In-depth research (up to 5 pages)</li>
+            <li>Canva design (up to 3 pages)</li>
+            <li>2 revisions included</li>
+          </ul>
+          <button class="price-btn price-btn-featured" onclick="openModal()">Get Started</button>
+        </div>
+
+        <div class="price-card">
+          <div class="price-tier">Premium</div>
+          <div class="price-amount">₦10,000 <sub>+</sub></div>
+          <div class="price-desc">Complex, multi-deliverable projects</div>
+          <ul class="price-features">
+            <li>Full project presentation (20+ slides)</li>
+            <li>Comprehensive research report</li>
+            <li>Full brand kit or document set</li>
+            <li>Virtual assistant (weekly support)</li>
+            <li>Unlimited revisions</li>
+          </ul>
+          <button class="price-btn price-btn-default" onclick="openModal()">Get Started</button>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- CTA STRIP -->
+  <div class="cta-strip">
+    <h2>Ready to get your work done?</h2>
+    <p>Send your request now — most tasks are turned around within 24 hours.</p>
+    <button class="btn btn-green" onclick="openModal()">📋 Open Request Form</button>
+  </div>
+
+  <!-- FOOTER -->
+  <footer>
+    © 2026 Maven 001 · Built to deliver results · Nigeria
+  </footer>
+
+  <!-- WHATSAPP FLOAT -->
+  <a class="whatsapp-float" href="https://wa.me/2348079663797" target="_blank">
+    💬 WhatsApp
+  </a>
+
+  <!-- MODAL -->
+  <div class="modal-overlay" id="leadModal">
+    <div class="modal-box">
+      <h3>Request a Service</h3>
+      <p>Fill in your details and I'll reach out via WhatsApp.</p>
+
+      <label for="name">Your Name</label>
+      <input type="text" id="name" placeholder="e.g. Chidi Okafor" />
+
+      <label for="message">What do you need done?</label>
+      <textarea id="message" rows="4" placeholder="e.g. I need a 10-slide PowerPoint on climate change for a seminar..."></textarea>
+
+      <div class="modal-actions">
+        <button class="btn btn-green" onclick="sendWhatsApp()">Send via WhatsApp</button>
+        <button class="btn btn-close-modal" onclick="closeModal()">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    function openModal() {
+      document.getElementById('leadModal').style.display = 'flex';
+    }
+    function closeModal() {
+      document.getElementById('leadModal').style.display = 'none';
+    }
+    function sendWhatsApp() {
+      const name = document.getElementById('name').value.trim();
+      const message = document.getElementById('message').value.trim();
+      if (!name || !message) { alert('Please fill in your name and what you need.'); return; }
+      const phone = "2348079663797";
+      const text = `Hello, my name is ${name}. ${message}`;
+      window.open(`https://wa.me/${phone}?text=${encodeURIComponent(text)}`, '_blank');
+    }
+    // Close modal on backdrop click
+    document.getElementById('leadModal').addEventListener('click', function(e) {
+      if (e.target === this) closeModal();
+    });
+  </script>
+
+</body>
+</html>
