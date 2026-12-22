@@ -5,7 +5,11 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
   <title>Maven 001 | Digital Services & Business Support</title>
-  <meta name="description" content="Maven 001 provides professional presentations, research support, document formatting, Canva design and virtual assistance.">
+  <meta name="description" content="Maven 001 provides practical digital services and business support: presentations, professional documents, research assistance, design, websites and administrative support.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Maven 001 | Digital Services & Business Support">
+  <meta property="og:description" content="Practical digital support for students, professionals, creators and businesses.">
+  <meta name="twitter:card" content="summary_large_image">
 
   <meta name="theme-color" content="#1a3bbd">
 
@@ -1032,6 +1036,7 @@
         <li><a href="#home">Home</a></li>
         <li><a href="#about">About</a></li>
         <li><a href="#services">Services</a></li>
+        <li><a href="#portfolio-request">Work samples</a></li>
         <li><a href="#process">Process</a></li>
         <li><a href="#pricing">Pricing</a></li>
         <li><a href="#faq">FAQ</a></li>
@@ -1268,6 +1273,16 @@
       </div>
     </section>
 
+
+    <!-- SAMPLE REQUEST -->
+    <section class="section" id="portfolio-request" style="background:#eef2ff">
+      <div class="container">
+        <div class="eyebrow">Work Samples</div>
+        <h2 class="section-heading">Need to see a relevant example?</h2>
+        <p class="section-intro">Request a sample related to the service you are considering. We will confirm whether a suitable example is available or whether one needs to be prepared. We only describe work as client work when it genuinely is client work.</p>
+        <button class="btn btn-blue" type="button" data-sample-request>Request a Relevant Sample →</button>
+      </div>
+    </section>
 
     <!-- PROCESS -->
     <section class="section process-section" id="process">
@@ -1545,14 +1560,12 @@
 
       <div class="modal-header">
         <h2 id="modalTitle">Start a Conversation</h2>
-        <button class="modal-close" id="modalClose"
+        <button class="modal-close" id="modalClose" type="button"
                 aria-label="Close enquiry form">×</button>
       </div>
 
-      <p class="modal-intro">
-        Tell us what you need. Your enquiry will be prepared
-        and opened in WhatsApp.
-      </p>
+      <p class="modal-intro" id="modalDescription">Tell us what you need. Your enquiry will be prepared and opened in WhatsApp. No project begins until scope, price and delivery expectations are agreed.</p>
+      <p id="formStatus" class="modal-intro" role="status" aria-live="polite"></p>
 
       <form id="enquiryForm">
 
@@ -1583,11 +1596,17 @@
         </div>
 
         <div class="form-group">
-          <label for="customerMessage">Describe your project</label>
-          <textarea id="customerMessage" name="message"
-            placeholder="Explain what you need, your deadline and any important details..."
-            required></textarea>
+          <label for="packageSelect">Package (optional)</label>
+          <select id="packageSelect" name="package">
+            <option value="">Individual service / Not sure</option>
+            <option value="Basic">Basic</option><option value="Standard">Standard</option><option value="Extended">Extended</option>
+          </select>
         </div>
+        <div class="form-group"><label for="deliverable">Expected output (optional)</label><input id="deliverable" name="deliverable" type="text" placeholder="e.g. 12-slide presentation, formatted CV, 3-page report"></div>
+        <div class="form-group"><label for="budget">Estimated budget (optional)</label><select id="budget" name="budget"><option value="">Not sure yet</option><option>Below ₦5,000</option><option>₦5,000–₦10,000</option><option>₦10,000–₦25,000</option><option>₦25,000–₦50,000</option><option>₦50,000 and above</option></select></div>
+        <div class="form-group"><label for="deadline">Preferred deadline (optional)</label><input id="deadline" name="deadline" type="date"></div>
+        <div class="form-group"><label for="sampleRequest">Would you like to request a relevant work sample?</label><select id="sampleRequest" name="sampleRequest"><option value="No">No</option><option value="Yes, please discuss a relevant sample">Yes</option></select></div>
+        <div class="form-group"><label for="customerMessage">Describe your project</label><textarea id="customerMessage" name="message" placeholder="Explain the task, context, requirements and any important details..." required></textarea></div>
 
         <button type="submit" class="btn btn-primary modal-submit">
           Continue to WhatsApp →
@@ -1626,27 +1645,40 @@
     const closeModalButton = document.getElementById("modalClose");
     const form = document.getElementById("enquiryForm");
     const serviceSelect = document.getElementById("serviceSelect");
+    const packageSelect = document.getElementById("packageSelect");
+    const sampleSelect = document.getElementById("sampleRequest");
+    const modalTitle = document.getElementById("modalTitle");
+    const formStatus = document.getElementById("formStatus");
+    let previousFocus = null;
 
-    function openModal(service = "", packageName = "") {
+    function openModal(service = "", packageName = "", sampleOnly = false) {
+      previousFocus = document.activeElement;
+      form.reset();
+      modalTitle.textContent = sampleOnly ? "Request a Work Sample" : "Start a Conversation";
+      formStatus.textContent = "";
+      if (service) {
+        const match = [...serviceSelect.options].find(option =>
+          option.value.toLowerCase() === service.toLowerCase() ||
+          option.text.toLowerCase() === service.toLowerCase()
+        );
+        if (match) serviceSelect.value = match.value;
+      }
+      if (packageName) {
+        packageSelect.value = packageName;
+        document.getElementById("customerMessage").value =
+          "I would like to enquire about the " + packageName +
+          " package. Please help me confirm the appropriate service and scope.";
+      }
+      if (sampleOnly) sampleSelect.value = "Yes, please discuss a relevant sample";
       modal.classList.add("active");
       document.body.style.overflow = "hidden";
-
-      if (service) {
-        serviceSelect.value = service;
-      }
-
-      if (packageName) {
-        document.getElementById("customerMessage").value =
-          "I would like to enquire about the " +
-          packageName + " package.";
-      }
-
       document.getElementById("customerName").focus();
     }
 
     function closeModal() {
       modal.classList.remove("active");
       document.body.style.overflow = "";
+      if (previousFocus && typeof previousFocus.focus === "function") previousFocus.focus();
     }
 
     document.querySelectorAll("[data-open-modal]").forEach(button => {
@@ -1659,9 +1691,14 @@
     });
 
     document.querySelectorAll("[data-service]").forEach(link => {
-      link.addEventListener("click", () => {
+      link.addEventListener("click", event => {
+        event.preventDefault();
         openModal(link.dataset.service);
       });
+    });
+
+    document.querySelectorAll("[data-sample-request]").forEach(button => {
+      button.addEventListener("click", () => openModal("", "", true));
     });
 
     closeModalButton.addEventListener("click", closeModal);
@@ -1671,7 +1708,15 @@
     });
 
     document.addEventListener("keydown", event => {
+      if (!modal.classList.contains("active")) return;
       if (event.key === "Escape") closeModal();
+      if (event.key === "Tab") {
+        const focusable = [...modal.querySelectorAll('button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), a[href]')].filter(el => el.offsetParent !== null);
+        if (!focusable.length) return;
+        const first = focusable[0], last = focusable[focusable.length - 1];
+        if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last.focus(); }
+        else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus(); }
+      }
     });
 
     // Send enquiry to WhatsApp
@@ -1686,8 +1731,12 @@
 
       const service = serviceSelect.value;
 
-      const message =
-        document.getElementById("customerMessage").value.trim();
+      const message = document.getElementById("customerMessage").value.trim();
+      const packageName = packageSelect.value;
+      const deliverable = document.getElementById("deliverable").value.trim();
+      const budget = document.getElementById("budget").value;
+      const deadline = document.getElementById("deadline").value;
+      const sampleRequest = sampleSelect.value;
 
       if (!name || !service || !message) {
         alert("Please complete all required fields.");
@@ -1700,6 +1749,11 @@
 My name is ${name}.
 
 Service: ${service}
+Package: ${packageName || "Individual service / not sure"}
+Expected output: ${deliverable || "To be clarified"}
+Budget: ${budget || "Not specified"}
+Preferred deadline: ${deadline || "Not specified"}
+Work sample: ${sampleRequest}
 
 Project details:
 ${message}
@@ -1716,9 +1770,21 @@ Thank you.`;
         "https://wa.me/" + whatsappNumber +
         "?text=" + encodeURIComponent(enquiry);
 
-      window.open(whatsappURL, "_blank", "noopener");
-
+      const opened = window.open(whatsappURL, "_blank", "noopener");
+      if (!opened) {
+        formStatus.textContent = "Your browser blocked the new tab. Use the button below to continue.";
+        let fallback = document.getElementById("whatsappFallback");
+        if (!fallback) {
+          fallback = document.createElement("a");
+          fallback.id = "whatsappFallback"; fallback.className = "btn btn-primary";
+          fallback.textContent = "Open WhatsApp enquiry"; fallback.target = "_blank"; fallback.rel = "noopener";
+          form.appendChild(fallback);
+        }
+        fallback.href = whatsappURL;
+        return;
+      }
       closeModal();
+      form.reset();
     });
 
     // FAQ accordion
